@@ -11,7 +11,7 @@ import time
 import random
 from collections import Counter
 from bs4 import BeautifulSoup
-
+from preprocess import preprocess_for_model, preprocess_for_lexicon
 # --- MATPLOTLIB NON-GUI BACKEND ---
 import matplotlib
 matplotlib.use('Agg')
@@ -46,7 +46,8 @@ INTENSIFIERS = {'very','extremely','really','so','super','absolutely','totally',
 
 def lexicon_polarity(text: str) -> float:
     """Returns polarity in [-1, 1] — same concept as TextBlob.sentiment.polarity"""
-    tokens = re.findall(r"\b\w+\b", text.lower())
+    text = preprocess_for_lexicon(text)        # stem before lexicon scan
+    tokens = re.findall(r"\b\w+\b", text)
     score, count = 0.0, 0
     i = 0
     while i < len(tokens):
@@ -93,6 +94,8 @@ except FileNotFoundError:
 def get_ensemble_score(text: str) -> float:
     if not text or model is None:
         return 0.5
+
+    clean = preprocess_for_model(text)
 
     nb_probs = model.predict_proba([text])[0]
     nb_score = nb_probs[1]
