@@ -1,0 +1,8 @@
+flask
+pandas
+scikit-learn
+matplotlib
+joblib
+requests
+beautifulsoup4
+textblob
